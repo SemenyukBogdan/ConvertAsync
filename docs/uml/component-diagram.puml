@@ -1,0 +1,43 @@
+@startuml ComponentDiagram
+!theme plain
+
+package "File Conversion Service" {
+
+  [Next.js Web] as web
+  [Worker\n(Node.js)] as worker
+
+  package "API Routes" {
+    [POST /api/jobs] as postJobs
+    [GET /api/jobs/:id] as getStatus
+    [GET /api/jobs/:id/download] as getDownload
+    [DELETE /api/jobs/:id] as deleteJob
+  }
+
+  web --> postJobs
+  web --> getStatus
+  web --> getDownload
+  web --> deleteJob
+}
+
+database "MySQL 8" as mysql {
+  [ConversionJob]
+}
+
+queue "Redis" as redis {
+  [BullMQ Queue]
+  [Rate Limiter]
+}
+
+storage "Файлова система" as fs {
+  [Storage\nstorage/yyyy-mm/uuid.ext]
+}
+
+web --> mysql : Prisma
+web --> redis : ioredis (черга + rate limit)
+web --> fs : запис вхідного файлу\nчитання результату
+
+worker --> mysql : Prisma
+worker --> redis : BullMQ Worker
+worker --> fs : читання вхідного\nзапис результату
+
+@enduml

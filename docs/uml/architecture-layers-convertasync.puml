@@ -1,0 +1,27 @@
+@startuml ArchitectureLayersConvertAsync
+!theme plain
+
+title Рис. 3.1. Схема шарів архітектури ConvertAsync
+
+package "ConvertAsync" {
+  rectangle "Presentation Layer\n(Next.js UI, Pages, Forms)" as presentation
+  rectangle "Application Layer\n(API Routes, Actions, Use Cases)" as application
+  rectangle "Domain Layer\n(Entities, Rules, Policies)" as domain
+  rectangle "Infrastructure Layer\n(Prisma/MySQL, Redis, Storage, Adapters)" as infra
+}
+
+presentation --> application : HTTP requests / UI events
+application --> domain : business rules
+application --> infra : repositories, queue, storage
+
+note right of presentation
+  Відповідає за взаємодію
+  з користувачем
+end note
+
+note right of domain
+  Не залежить від UI,
+  БД та зовнішніх сервісів
+end note
+
+@enduml

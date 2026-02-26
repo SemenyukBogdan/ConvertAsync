@@ -1,0 +1,36 @@
+@startuml DeploymentDiagram
+!theme plain
+
+node "Docker Host" {
+
+  node "Контейнер web" as web {
+    component [Next.js\n:3000] as nextjs
+  }
+
+  node "Контейнер worker" as worker {
+    component [Node.js\nBullMQ Worker] as workerProc
+  }
+
+  node "Контейнер db" as db {
+    database "MySQL 8\n:3306" as mysql
+  }
+
+  node "Контейнер redis" as redis {
+    component "Redis 7\n:6379" as redisSvc
+  }
+
+  artifact "Volume storage_data" as volStorage
+  artifact "Volume mysql_data" as volMysql
+}
+
+web --> mysql : DATABASE_URL
+web --> redisSvc : REDIS_URL
+web --> volStorage : STORAGE_PATH
+
+worker --> mysql : DATABASE_URL
+worker --> redisSvc : REDIS_URL
+worker --> volStorage : STORAGE_PATH
+
+db --> volMysql : дані БД
+
+@enduml
